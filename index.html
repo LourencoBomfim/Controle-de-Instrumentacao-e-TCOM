@@ -504,7 +504,7 @@ var PRESET={"ctrlCabos.udaEdits":"{\"MCD-S-12-0703-1#1\":{\"9\":\"CONCLUIDO\"},\
 'use strict';
 var SRC0='<!doctype html>\n'+document.documentElement.outerHTML;
 var RO=/github\.io$/i.test(location.hostname)&&!/editar/i.test(location.hash); if(RO) document.body.classList.add('ro');
-var VER='07/12/2026 08:15'; try{ if(localStorage.getItem('ctrlCabos.ver')!==VER){ Object.keys(PRESET||{}).forEach(function(k){ localStorage.removeItem(k); }); ['ctrlCabos.dados','ctrlCabos.tel.dados','ctrlCabos.mapa','ctrlCabos.alm','ctrlCabos.eq','ctrlCabos.pc','ctrlCabos.bi','ctrlCabos.ci','ctrlCabos.ped','ctrlCabos.corte','ctrlCabos.ultimaCarga','ctrlCabos.tel.ultimaCarga'].forEach(function(k){ localStorage.removeItem(k); }); localStorage.setItem('ctrlCabos.ver',VER); } }catch(e){}
+var VER='07/12/2026 08:25'; try{ if(localStorage.getItem('ctrlCabos.ver')!==VER){ Object.keys(PRESET||{}).forEach(function(k){ localStorage.removeItem(k); }); ['ctrlCabos.dados','ctrlCabos.tel.dados','ctrlCabos.mapa','ctrlCabos.alm','ctrlCabos.eq','ctrlCabos.pc','ctrlCabos.bi','ctrlCabos.ci','ctrlCabos.ped','ctrlCabos.corte','ctrlCabos.ultimaCarga','ctrlCabos.tel.ultimaCarga'].forEach(function(k){ localStorage.removeItem(k); }); localStorage.setItem('ctrlCabos.ver',VER); } }catch(e){}
 if(/github\.io$/i.test(location.hostname)&&window.fetch){ try{ fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ var m=/var VER='([^']*)'/.exec(t||''); if(m&&m[1]!==VER){ var k='ctrlCabos.reload'; if(sessionStorage.getItem(k)===m[1]) return; sessionStorage.setItem(k,m[1]); location.replace(location.pathname+'?v='+encodeURIComponent(m[1].replace(/\D/g,''))+location.hash); } }).catch(function(){}); }catch(e){} }
 function lsGet(k){ var v=null; if(!(RO&&/(udaEdits|pcEdits|infra|eqman|estoque|consag|dados|mapa|eqcons|\.eq|\.ped|\.corte)$/.test(k))){ try{ v=localStorage.getItem(k); }catch(e){} } if(v==null&&PRESET&&Object.prototype.hasOwnProperty.call(PRESET,k)) v=PRESET[k]; return v; }
 function up(s){ return String(s==null?'':s).trim().toUpperCase(); }
@@ -613,7 +613,9 @@ function concl(r){ return C.concl(up(r[C.ist])); }
   $('fFam').innerHTML+=Object.keys(f).sort().map(function(x){ return '<option value="'+esc(x)+'">'+esc(x+(FAMD[x]?' — '+FAMD[x].d.slice(0,60):''))+'</option>'; }).join('');
   $('fTeste').innerHTML+=Object.keys(t).sort().map(function(x){ return '<option>'+esc(x)+'</option>'; }).join(''); })();
 var SORT={c:-1,d:1}, LIMIT=300;
-function insOf(r){ var X=C.inst&&window.CIX, L=X&&X.c?X.c[up(r[0])]:null; L=L?L.filter(function(x){ return /APROV/i.test(x[0]); }):null; return L&&L.length?L:null; }
+function insOf(r){ var X=C.inst&&window.CIX, L=X&&X.c?X.c[up(r[0])]:null; L=L?L.filter(function(x){ return /APROV/i.test(x[0]); }):null; if(L&&L.length) return L;
+  if(C.inst&&up(r[C.ite])==='APROVADO'){ var ct=r[14]&&!/N[ÃA]O SE APLICA/i.test(r[14])&&!/^-?$/.test(String(r[14]).trim()); return [['APROVADO',ct?'CTECRI':'RILTCI','','',null,'','','STATUS TESTE APROVADO na UDA (BASE UNIFICADA: teste concluído e aprovado)']]; }
+  return null; }
 function insOk(L){ return L.every(function(x){ return /APROV/.test(x[0]); }); }
 function insTxt(L){ return L.map(function(x){ return (x[1]||'Inspeção')+' '+(x[0]||'sem status')+(x[2]?' · teste 1º '+x[2]:'')+(x[3]&&x[3]!=='N/A'?' · teste 2º '+x[3]:'')+(x[4]!=null&&x[4]!==''?' · comprimento inferido '+x[4]+' m':'')+(x[5]?' · envio qualidade '+x[5]:'')+(x[6]&&x[6]!=='N/A'?' · reenvio '+x[6]:'')+(x[7]?' · '+x[7]:''); }).join('\n'); }
 function rows(){ var q=up($('q').value), fa=$('fFam').value, la=$('fLanc').value, te=$('fTeste').value, sg=$('fSig').value, bo=$('fBob').value, ins=$('fInsp')?$('fInsp').value:'';
@@ -669,7 +671,7 @@ function renderBand(){ var n=0, prev=0, real=0, nr=0, projR=0, pend=0;
     blk('#FFC000','#3C2D00','Saldo pendente (projeto)','#FFF3CD',[['Metros',fmt(pend,0),'#D97706'],['Circuitos',fmt(n-nr,0),'#D97706']])+
     blk('#37474F','#fff','Avanço real','#ECEFF1',[['% Circuitos',fmt(n?nr/n*100:0,1)+'%','#37474F']]);
   var X=C.inst&&window.CIX, ni=0; if(X&&X.c){ ROWS.forEach(function(r){ if(insOf(r)) ni++; });
-    var ib=blk('#6D28D9','#fff','Inspecionados','#EDE9FE',[['Circuitos',fmt(ni,0),'#6D28D9']]).replace('<div class="rs-blk">','<div class="rs-blk lk" data-ins="s" title="'+esc('Circuitos aprovados no resumo dos circuitos inspecionados ('+(X.nome||'')+(X.at?' · atualização '+X.at:'')+'). Clique para filtrar.')+'">');
+    var ib=blk('#6D28D9','#fff','Inspecionados','#EDE9FE',[['Circuitos',fmt(ni,0),'#6D28D9']]).replace('<div class="rs-blk">','<div class="rs-blk lk" data-ins="s" title="'+esc('Circuitos inspecionados: STATUS TESTE APROVADO na UDA (BASE UNIFICADA, teste concluído e aprovado) ou aprovados no resumo dos circuitos inspecionados ('+(X.nome||'')+(X.at?' · atualização '+X.at:'')+'). Clique para filtrar.')+'">');
     ['band','band2'].forEach(function(id){ var el=$(id); if(el&&el.firstElementChild) el.firstElementChild.insertAdjacentHTML('afterend',ib); }); $('band').classList.add('ins7'); $('band2').classList.add('ins7'); } }
 if($('band')) $('band').addEventListener('click',function(e){ var b=e.target.closest('[data-ins]'); if(!b||!$('fInsp')) return;
   ['q','fFam','fLanc','fTeste','fSig','fBob','fInsp'].forEach(function(id){ if($(id)) $(id).value=''; }); $('fInsp').value=b.dataset.ins; LIMIT=300; render(); });
